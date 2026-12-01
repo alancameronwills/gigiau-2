@@ -13,9 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm test` - Start server on port 7000 and run Node.js tests
 
 ### AWS Deployment (Serverless Framework)
-- `npm run deploy` - Deploy to AWS (default dev stage)
-- `npm run deploy:dev` - Deploy to development stage
-- `npm run deploy:prod` - Deploy to production stage
+- `npm run deploy:aws:dev` - Deploy to development stage (installs Linux sharp binaries first; use this)
+- `npm run deploy:aws:prod` - Deploy to production stage (installs Linux sharp binaries first; use this)
+- `npm run deploy` / `deploy:dev` / `deploy:prod` - Raw serverless deploy; skips the Linux sharp install, so Lambda fails with "Could not load the sharp module" unless `npm run install:aws` was run first
+- Runtime is Node.js 24 (`nodejs24.x` in serverless.yml); Node 26 on Lambda is preview-only as of Dec 2026
 - `npm run deploy:function -- <function-name>` - Deploy single function
 - `npm run offline` - Run locally with serverless-offline
 - `npm run invoke:local -- -f <function> --data '{}'` - Invoke function locally

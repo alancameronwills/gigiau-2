@@ -30,15 +30,15 @@ npm test
 ### Deploy to AWS
 
 ```bash
-# Install dependencies
-npm install
-
-# Deploy to development
-npm run deploy:dev
+# Deploy to development (installs Linux sharp binaries first, then deploys)
+npm run deploy:aws:dev
 
 # Deploy to production
-npm run deploy:prod
+npm run deploy:aws:prod
 ```
+
+Plain `npm run deploy:dev` / `deploy:prod` skip the Linux `sharp` install and will
+fail at runtime with "Could not load the sharp module" unless `npm run install:aws` was run first.
 
 See [AWS_DEPLOYMENT.md](./AWS_DEPLOYMENT.md) for detailed deployment instructions.
 
@@ -76,7 +76,7 @@ See [FACEBOOK_INTEGRATION.md](./FACEBOOK_INTEGRATION.md) for the Facebook-relate
 
 ### Technology Stack
 
-- **Runtime**: Node.js 22
+- **Runtime**: Node.js 24 (Lambda `nodejs24.x`)
 - **Image Processing**: Sharp
 - **Cloud Platforms**: AWS Lambda, Azure Functions
 - **Storage**: AWS S3, Azure Blob Storage, or local filesystem
