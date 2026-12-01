@@ -1,4 +1,4 @@
-const { escapeHtml, escapeRegex } = require('../SharedCode/security.js');
+const { escapeHtml, decodeEntities, escapeRegex } = require('../SharedCode/security.js');
 
 const DMhmformat = { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" };
 const DMYformat = { weekday: "short", day: "numeric", month: "short", year: "numeric" };
@@ -29,7 +29,9 @@ function londonTime(str) {
 
 function sl(en, cy) {
     // Security: Escape HTML to prevent XSS attacks
-    return `<span class='en'>${escapeHtml(en)}</span><span class='cy'>${escapeHtml(cy)}</span>`;
+    // Decode first: sources such as WordPress supply "&#8217;" etc, which would otherwise be double-escaped
+    const clean = s => escapeHtml(decodeEntities(s));
+    return `<span class='en'>${clean(en)}</span><span class='cy'>${clean(cy)}</span>`;
 }
 
 function stripText(s) {
@@ -70,7 +72,8 @@ async function getDescriptions(r, regex) {
 }
 
 function langSplit(s) {
-    let splits = s?.split(/ *\| */) || [""];
+    // Separator is "|" or "¬", the latter sometimes arriving as a character reference
+    let splits = s?.split(/ *(?:\||¬|&#172;|&#[xX][aA][cC];|&not;) */) || [""];
     if (splits.length > 1) return sl(splits[0], splits[1]);
     else return s;
 }

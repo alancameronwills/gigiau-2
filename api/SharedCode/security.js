@@ -135,6 +135,32 @@ function escapeHtml(text) {
         .replace(/'/g, '&#039;');
 }
 
+const namedEntities = {
+    amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
+    lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”',
+    ndash: '–', mdash: '—', hellip: '…', middot: '·', pound: '£'
+};
+
+/**
+ * Decode HTML character references, e.g. "&#8217;" or "&amp;", to plain characters.
+ * The result is not safe for HTML insertion until passed through escapeHtml.
+ * @param {string} text - Text that may contain character references
+ * @returns {string} Decoded text; unrecognized references are left unchanged
+ */
+function decodeEntities(text) {
+    if (!text || typeof text !== 'string') {
+        return '';
+    }
+
+    return text.replace(/&(?:#(\d+)|#[xX]([0-9a-fA-F]+)|([a-zA-Z]+));/g, (ref, dec, hex, name) => {
+        if (name) {
+            return Object.hasOwn(namedEntities, name) ? namedEntities[name] : ref;
+        }
+        const code = dec ? parseInt(dec, 10) : parseInt(hex, 16);
+        return code <= 0x10ffff ? String.fromCodePoint(code) : ref;
+    });
+}
+
 /**
  * Escape regex special characters
  * @param {string} str - String to escape for use in RegExp
@@ -190,6 +216,7 @@ module.exports = {
     sanitizeFilename,
     validateImageUrl,
     escapeHtml,
+    decodeEntities,
     escapeRegex,
     validateCounterName,
     validateVenueName
